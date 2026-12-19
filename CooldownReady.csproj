@@ -25,7 +25,7 @@
     <!-- Velopack 패키지 ID. 설치 폴더가 %LOCALAPPDATA%\CooldownReady가 되므로 설정·로그는 %APPDATA%\CooldownReady에 둔다 -->
     <VelopackPackId>CooldownReady</VelopackPackId>
     <!-- 업데이트 피드 기준 URL (releases.win.json과 nupkg가 놓이는 위치, 끝에 / 없음) -->
-    <VelopackFeedUrl>https://oeoe.io/release/windows</VelopackFeedUrl>
+    <VelopackFeedUrl>https://oeoe.io/release/windows/cooldownready</VelopackFeedUrl>
   </PropertyGroup>
 
   <ItemGroup>

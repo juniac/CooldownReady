@@ -6,7 +6,7 @@
     1. dotnet publish (Release, win-x64, self-contained)
     2. vpk download http  : fetch the previous release from the feed (needed for delta packages)
     3. vpk pack           : create Setup.exe, full/delta nupkg, releases.win.json
-    4. vercel blob put    : upload the new files (feed file is uploaded last)
+    4. vercel blob put    : upload the new nupkg files, Setup.exe as a zip, and the feed (last)
 
     PackId, version and feed URL come from CooldownReady.csproj
     (VelopackPackId / Version / VelopackFeedUrl).
@@ -38,7 +38,7 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$BlobPrefix = 'release/windows',
+    [string]$BlobPrefix = 'release/windows/cooldownready',
     [string]$Channel = 'win',
     [switch]$SkipUpload,
     [switch]$UploadOnly,
@@ -128,16 +128,20 @@ if ($SkipUpload) {
     return
 }
 
-# 4. upload. Only what installs and updates need: nupkg, Setup.exe and the feed.
+# 4. upload. Only what installs and updates need: nupkg, the zipped Setup.exe and the feed.
 #    Portable.zip, RELEASES (legacy Squirrel) and assets.*.json (vpk deploy commands) stay local.
-#    Versioned packages are immutable (long cache); Setup.exe and the feed are
+#    Versioned packages are immutable (long cache); the Setup zip and the feed are
 #    overwritten on every release, so they get the minimum cache lifetime (60 s).
 $feedName = "releases.$Channel.json"
 $versionTag = "-$version-"
 $packages = @(Get-ChildItem $releaseDir -File -Filter '*.nupkg' |
     Where-Object { $_.Name -like "*$versionTag*" -and $_.Name -notin $downloaded })
-$mutable = @(Get-ChildItem $releaseDir -File |
-    Where-Object { $_.Name -like '*-Setup.exe' })
+# The installer is published as a zip (<Id>-win-Setup.zip containing the Setup.exe), not as a bare exe.
+$mutable = @(Get-ChildItem $releaseDir -File -Filter '*-Setup.exe' | ForEach-Object {
+    $zipPath = [System.IO.Path]::ChangeExtension($_.FullName, '.zip')
+    Compress-Archive -LiteralPath $_.FullName -DestinationPath $zipPath -Force
+    Get-Item $zipPath
+})
 $feed = Get-Item (Join-Path $releaseDir $feedName)
 
 if ($packages.Count -eq 0) { throw "No nupkg for version $version found in $releaseDir." }
