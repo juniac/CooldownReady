@@ -102,4 +102,44 @@
   <data name="ShowMillisecondsLabel" xml:space="preserve">
     <value>Show ms</value>
   </data>
+  <data name="UpdateAvailableTitle" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateAvailableMessage" xml:space="preserve">
+    <value>Version {0} is available. (current {1})
+Update and restart now?</value>
+  </data>
+  <data name="UpdateNowButton" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="UpdateLaterButton" xml:space="preserve">
+    <value>Later</value>
+  </data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve">
+    <value>Downloading update...</value>
+  </data>
+  <data name="UpdateFailedMessage" xml:space="preserve">
+    <value>The update failed. Please try again later.</value>
+  </data>
+  <data name="MenuToolTip" xml:space="preserve">
+    <value>Menu</value>
+  </data>
+  <data name="MenuCheckUpdate" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="AboutVersionText" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="UpToDateMessage" xml:space="preserve">
+    <value>You are using the latest version.</value>
+  </data>
+  <data name="UpdateNotSupportedMessage" xml:space="preserve">
+    <value>Updates are only available for the installed app.</value>
+  </data>
+  <data name="UpdateCheckFailedMessage" xml:space="preserve">
+    <value>Could not check for updates. Please check your network connection.</value>
+  </data>
 </root>

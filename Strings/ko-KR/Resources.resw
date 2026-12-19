@@ -102,4 +102,44 @@
   <data name="ShowMillisecondsLabel" xml:space="preserve">
     <value>ms 표시</value>
   </data>
+  <data name="UpdateAvailableTitle" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="UpdateAvailableMessage" xml:space="preserve">
+    <value>새 버전 {0}이(가) 있습니다. (현재 {1})
+지금 업데이트하고 다시 시작할까요?</value>
+  </data>
+  <data name="UpdateNowButton" xml:space="preserve">
+    <value>업데이트</value>
+  </data>
+  <data name="UpdateLaterButton" xml:space="preserve">
+    <value>나중에</value>
+  </data>
+  <data name="UpdateDownloadingTitle" xml:space="preserve">
+    <value>업데이트 다운로드 중...</value>
+  </data>
+  <data name="UpdateFailedMessage" xml:space="preserve">
+    <value>업데이트에 실패했습니다. 나중에 다시 시도해 주세요.</value>
+  </data>
+  <data name="MenuToolTip" xml:space="preserve">
+    <value>메뉴</value>
+  </data>
+  <data name="MenuCheckUpdate" xml:space="preserve">
+    <value>업데이트 확인</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="AboutVersionText" xml:space="preserve">
+    <value>버전 {0}</value>
+  </data>
+  <data name="UpToDateMessage" xml:space="preserve">
+    <value>최신 버전을 사용 중입니다.</value>
+  </data>
+  <data name="UpdateNotSupportedMessage" xml:space="preserve">
+    <value>설치 프로그램으로 설치한 앱에서만 업데이트할 수 있습니다.</value>
+  </data>
+  <data name="UpdateCheckFailedMessage" xml:space="preserve">
+    <value>업데이트를 확인하지 못했습니다. 네트워크 연결을 확인해 주세요.</value>
+  </data>
 </root>

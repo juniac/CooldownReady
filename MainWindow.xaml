@@ -22,6 +22,7 @@
       <RowDefinition Height="Auto" />
       <RowDefinition Height="*" />
       <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
     </Grid.RowDefinitions>
 
     <!-- 빈 영역 클릭 시 입력 상자 포커스를 옮겨받는 보이지 않는 대상 -->
@@ -70,13 +71,23 @@
         </SymbolIcon>
       </ToggleButton>
 
-      <Button x:Name="SaveSettingsButton"
-        Click="SaveSettingsButton_Click"
-        Width="100"
+      <!-- 메뉴: 설정 저장 / 업데이트 확인 / 정보 -->
+      <Button x:Name="MenuButton"
+        Width="28"
         Height="28"
-        FontSize="12"
+        Padding="0"
         CornerRadius="3"
-        Grid.Column="3" />
+        Grid.Column="3">
+        <FontIcon Glyph="&#xE700;" FontSize="14" />
+        <Button.Flyout>
+          <MenuFlyout Placement="BottomEdgeAlignedRight">
+            <MenuFlyoutItem x:Name="SaveSettingsMenuItem" Click="SaveSettingsMenuItem_Click" />
+            <MenuFlyoutItem x:Name="CheckUpdateMenuItem" Click="CheckUpdateMenuItem_Click" />
+            <MenuFlyoutSeparator />
+            <MenuFlyoutItem x:Name="AboutMenuItem" Click="AboutMenuItem_Click" />
+          </MenuFlyout>
+        </Button.Flyout>
+      </Button>
     </Grid>
 
     <!-- 본문: 행이 많아지면 스크롤 -->
@@ -143,5 +154,13 @@
       Background="Green"
       Foreground="White"
       CornerRadius="3" />
+
+    <!-- 버전 표시 (시작 버튼 아래 오른쪽) -->
+    <TextBlock x:Name="VersionText"
+      Grid.Row="3"
+      Margin="0,4,0,-12"
+      HorizontalAlignment="Right"
+      FontSize="10"
+      Opacity="0.5" />
   </Grid>
 </Window>

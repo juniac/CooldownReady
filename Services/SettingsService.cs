@@ -5,7 +5,8 @@ using System.Text.Json;
 namespace CooldownReady.Services
 {
     /// <summary>
-    /// 설정을 %LOCALAPPDATA%\CooldownReady\settings.json 한 곳에만 저장합니다.
+    /// 설정을 %APPDATA%\CooldownReady\settings.json 한 곳에만 저장합니다.
+    /// (v1.1.0 이하의 %LOCALAPPDATA%\CooldownReady\settings.json은 최초 실행 시 옮겨옵니다)
     /// 구버전 저장소의 값은 최초 실행 시 마이그레이션합니다.
     /// - v0: ApplicationData LocalSettings composite + language.txt / prevent-duplicate-input.txt
     /// - v1: settings.json의 단일 키 평면 구조 (TargetKeyCode 등이 최상위 속성)
@@ -22,8 +23,32 @@ namespace CooldownReady.Services
 
         public static string SettingsPath => Path.Combine(ErrorLogger.AppDataDirectory, "settings.json");
 
+        private static string LegacySettingsPath => Path.Combine(ErrorLogger.LegacyAppDataDirectory, "settings.json");
+
+        /// <summary>
+        /// v1.1.0 이하의 설정 파일을 새 위치로 옮깁니다. 옛 위치는 Velopack 설치 폴더와 같아 그대로 두면 안 됩니다.
+        /// </summary>
+        private static void MoveLegacySettingsFile()
+        {
+            try
+            {
+                if (!File.Exists(SettingsPath) && File.Exists(LegacySettingsPath))
+                {
+                    Directory.CreateDirectory(ErrorLogger.AppDataDirectory);
+                    File.Copy(LegacySettingsPath, SettingsPath);
+                    TryDelete(LegacySettingsPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                ErrorLogger.Log("설정 파일 이전 오류", ex);
+            }
+        }
+
         public static AppSettings Load()
         {
+            MoveLegacySettingsFile();
+
             try
             {
                 if (File.Exists(SettingsPath))
@@ -133,8 +158,8 @@ namespace CooldownReady.Services
             }
         }
 
-        private static string LegacyLanguagePath => Path.Combine(ErrorLogger.AppDataDirectory, "language.txt");
-        private static string LegacyPreventDuplicateInputPath => Path.Combine(ErrorLogger.AppDataDirectory, "prevent-duplicate-input.txt");
+        private static string LegacyLanguagePath => Path.Combine(ErrorLogger.LegacyAppDataDirectory, "language.txt");
+        private static string LegacyPreventDuplicateInputPath => Path.Combine(ErrorLogger.LegacyAppDataDirectory, "prevent-duplicate-input.txt");
 
         private static AppSettings? MigrateLegacySettings()
         {

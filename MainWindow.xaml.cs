@@ -31,6 +31,7 @@ namespace CooldownReady
         private readonly AppSettings _settings;
         private readonly LocalizationService _localization;
         private readonly AlertSoundService _soundService;
+        private readonly UpdateService _updateService = new();
         private GlobalKeyboardHook? _keyboardHook;
 
         private readonly List<KeyBindingRow> _rows = new();
@@ -87,6 +88,11 @@ namespace CooldownReady
                 _ = LoadSoundListAsync();
 
                 this.Closed += MainWindow_Closed;
+
+                VersionText.Text = $"v{_updateService.CurrentVersion}";
+
+                // 대화상자는 XamlRoot가 준비된 뒤에만 띄울 수 있으므로 Loaded 이후에 업데이트를 확인한다
+                RootGrid.Loaded += async (_, _) => await CheckForUpdatesAsync(manual: false);
             }
             catch (Exception ex)
             {
@@ -203,7 +209,7 @@ namespace CooldownReady
 
         #region 설정
 
-        private async void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
+        private async void SaveSettingsMenuItem_Click(object sender, RoutedEventArgs e)
         {
             _settings.AlwaysOnTop = AlwaysOnTopToggleButton.IsChecked ?? false;
             _settings.SelectedLanguage = _localization.CurrentLanguage;
@@ -243,7 +249,11 @@ namespace CooldownReady
         private void ApplyLocalization()
         {
             AutomationProperties.SetName(LanguageComboBox, _localization.GetString("LanguageLabel"));
-            SaveSettingsButton.Content = _localization.GetString("SaveSettingsButton");
+            ToolTipService.SetToolTip(MenuButton, _localization.GetString("MenuToolTip"));
+            AutomationProperties.SetName(MenuButton, _localization.GetString("MenuToolTip"));
+            SaveSettingsMenuItem.Text = _localization.GetString("SaveSettingsButton");
+            CheckUpdateMenuItem.Text = _localization.GetString("MenuCheckUpdate");
+            AboutMenuItem.Text = _localization.GetString("MenuAbout");
             ToolTipService.SetToolTip(AlwaysOnTopToggleButton, _localization.GetString("AlwaysOnTopToolTip"));
             BindingsGroup.Header = _localization.GetString("MonitoringKeyLabel");
             AddKeyButton.Content = _localization.GetString("AddKeyButton");
@@ -638,6 +648,123 @@ namespace CooldownReady
             StopMonitoring();
             _keyboardHook?.Dispose();
             _soundService.Dispose();
+        }
+
+        #endregion
+
+        #region 업데이트
+
+        private bool _isCheckingForUpdates = false;
+
+        private async void CheckUpdateMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            await CheckForUpdatesAsync(manual: true);
+        }
+
+        private async void AboutMenuItem_Click(object sender, RoutedEventArgs e)
+        {
+            var panel = new StackPanel { Spacing = 8 };
+            panel.Children.Add(new TextBlock
+            {
+                Text = _localization.Format("AboutVersionText", _updateService.CurrentVersion)
+            });
+            panel.Children.Add(new HyperlinkButton
+            {
+                Content = "https://oeoe.io",
+                NavigateUri = new Uri("https://oeoe.io"),
+                Padding = new Thickness(0)
+            });
+
+            var dialog = new ContentDialog
+            {
+                Title = "CooldownReady",
+                Content = panel,
+                CloseButtonText = _localization.GetString("DialogOk"),
+                XamlRoot = Content.XamlRoot
+            };
+            await dialog.ShowAsync();
+        }
+
+        /// <summary>
+        /// 새 버전을 확인하고, 사용자가 동의하면 내려받아 적용 후 다시 시작한다.
+        /// 시작 시 자동 확인(manual=false)은 새 버전이 없거나 확인에 실패하면 조용히 끝나고,
+        /// 메뉴에서 실행한 확인(manual=true)은 결과를 항상 알려준다.
+        /// </summary>
+        private async Task CheckForUpdatesAsync(bool manual)
+        {
+            if (_isCheckingForUpdates)
+                return;
+
+            // Velopack으로 설치되지 않은 실행(개발 빌드 등)에서는 업데이트할 수 없다
+            if (!_updateService.CanUpdate)
+            {
+                if (manual)
+                    await ShowMessageDialogAsync("UpdateAvailableTitle", "UpdateNotSupportedMessage");
+                return;
+            }
+
+            _isCheckingForUpdates = true;
+            ContentDialog? progressDialog = null;
+            bool checkSucceeded = false;
+            try
+            {
+                var update = await _updateService.CheckAsync();
+                checkSucceeded = true;
+                if (update == null)
+                {
+                    if (manual)
+                        await ShowMessageDialogAsync("UpdateAvailableTitle", "UpToDateMessage");
+                    return;
+                }
+
+                var confirmDialog = new ContentDialog
+                {
+                    Title = _localization.GetString("UpdateAvailableTitle"),
+                    Content = _localization.Format(
+                        "UpdateAvailableMessage",
+                        update.TargetFullRelease.Version,
+                        _updateService.CurrentVersion),
+                    PrimaryButtonText = _localization.GetString("UpdateNowButton"),
+                    CloseButtonText = _localization.GetString("UpdateLaterButton"),
+                    DefaultButton = ContentDialogButton.Primary,
+                    XamlRoot = Content.XamlRoot
+                };
+                if (await confirmDialog.ShowAsync() != ContentDialogResult.Primary)
+                    return;
+
+                var progressBar = new ProgressBar { Minimum = 0, Maximum = 100, MinWidth = 280 };
+                progressDialog = new ContentDialog
+                {
+                    Title = _localization.GetString("UpdateDownloadingTitle"),
+                    Content = progressBar,
+                    XamlRoot = Content.XamlRoot
+                };
+                _ = progressDialog.ShowAsync();
+
+                await _updateService.DownloadAsync(
+                    update,
+                    percent => DispatcherQueue.TryEnqueue(() => progressBar.Value = percent));
+
+                StopMonitoring();
+                _updateService.ApplyAndRestart(update);
+            }
+            catch (Exception ex)
+            {
+                ErrorLogger.Log("업데이트 오류", ex);
+                progressDialog?.Hide();
+                if (progressDialog != null)
+                {
+                    await ShowMessageDialogAsync("DialogErrorTitle", "UpdateFailedMessage");
+                }
+                else if (manual && !checkSucceeded)
+                {
+                    await ShowMessageDialogAsync("DialogErrorTitle", "UpdateCheckFailedMessage");
+                }
+            }
+            finally
+            {
+                _isCheckingForUpdates = false;
+            }
         }
 
         #endregion

@@ -38,7 +38,7 @@ CooldownReady는 키보드 특정 키를 누르면 설정 시간에 소리 알�
 
 ### 설정 저장
 
-모든 설정은 `%LOCALAPPDATA%\CooldownReady\settings.json` 한 곳에 저장됩니다.
+모든 설정은 `%APPDATA%\CooldownReady\settings.json` 한 곳에 저장됩니다.
 이전 버전의 설정(Windows 앱 로컬 설정의 `CooldownReadySettings`, `language.txt`, `prevent-duplicate-input.txt`)이 있으면 최초 실행 시 자동으로 옮겨온 뒤 정리합니다.
 언어 설정이 없으면 지원되는 시스템 언어를 사용하고, 지원되지 않으면 영어를 사용합니다.
 
@@ -51,7 +51,7 @@ CooldownReady는 키보드 특정 키를 누르면 설정 시간에 소리 알�
 오류 로그는 다음 경로에 기록됩니다.
 
 ```text
-%LOCALAPPDATA%\CooldownReady\error.log
+%APPDATA%\CooldownReady\error.log
 ```
 
 ### 라이선스

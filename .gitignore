@@ -387,3 +387,10 @@ FodyWeavers.xsd
 .idea/
 *.sln.iml
 
+
+# Vercel CLI link / pulled env (Blob credentials)
+.vercel/
+.env*.local
+
+.vercel
+.env*

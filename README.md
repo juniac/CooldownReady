@@ -38,7 +38,7 @@ Pressing the same key again restarts that key's countdown from the beginning (ea
 
 ### Saved Settings
 
-All settings are saved in a single file: `%LOCALAPPDATA%\CooldownReady\settings.json`.
+All settings are saved in a single file: `%APPDATA%\CooldownReady\settings.json`.
 Settings from previous versions (`CooldownReadySettings` in Windows app local settings, `language.txt`, and `prevent-duplicate-input.txt`) are migrated automatically on first launch and then cleaned up.
 If no language preference exists, the app uses the system language when supported, then falls back to English.
 
@@ -51,7 +51,7 @@ Saved values:
 Error logs are written to:
 
 ```text
-%LOCALAPPDATA%\CooldownReady\error.log
+%APPDATA%\CooldownReady\error.log
 ```
 
 ### License
